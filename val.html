@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>System Check</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#f9ebe7,#f3d6dc,#e8c1c8);
+  font-family:'Poppins',sans-serif;
+  text-align:center;
+  overflow:hidden;
+  color:#4b2e2e;
+}
+
+.page{
+  display:none;
+  padding-top:120px;
+  animation:fade 1s ease forwards;
+}
+
+.active{display:block;}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Glass card */
+.glass{
+  backdrop-filter:blur(20px);
+  background:rgba(255,255,255,0.18);
+  border-radius:25px;
+  padding:50px;
+  width:70%;
+  margin:auto;
+  box-shadow:0 20px 40px rgba(0,0,0,0.15);
+  border:1px solid rgba(255,255,255,0.3);
+}
+
+/* Elegant main question */
+.elegant{
+  font-family:'Playfair Display',serif;
+  font-size:48px;
+  letter-spacing:1px;
+}
+
+/* Buttons */
+button{
+  padding:12px 28px;
+  margin:15px;
+  border:none;
+  border-radius:30px;
+  font-size:16px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.soft{
+  background:#e79aa3;
+  color:white;
+}
+
+.soft:hover{transform:scale(1.07);}
+
+.no{
+  background:#d3bcbc;
+  position:absolute;
+}
+
+/* Loading bar */
+#barWrap{
+  width:50%;
+  height:12px;
+  background:#ead3d7;
+  border-radius:20px;
+  margin:20px auto;
+}
+
+#bar{
+  width:0%;
+  height:100%;
+  background:#e79aa3;
+  border-radius:20px;
+}
+
+/* Falling hearts & flowers */
+.fall{
+  position:fixed;
+  font-size:24px;
+  animation:drop linear infinite;
+  pointer-events:none;
+}
+
+@keyframes drop{
+  0%{transform:translateY(-100px) rotate(0deg);}
+  100%{transform:translateY(110vh) rotate(360deg);}
+}
+
+/* College confetti */
+.confetti{
+  position:fixed;
+  width:8px;
+  height:16px;
+  background:red;
+  animation:confettiFall linear infinite;
+  pointer-events:none;
+}
+
+@keyframes confettiFall{
+  0%{transform:translateY(-100px) rotate(0deg);}
+  100%{transform:translateY(110vh) rotate(720deg);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="p1" class="page active">
+  <div class="glass">
+    <h2>Scanning personality...</h2>
+    <p>Checking compatibility...</p>
+    <div id="barWrap"><div id="bar"></div></div>
+    <p id="done" style="display:none;">Result Found.</p>
+    <button id="go" class="soft" style="display:none;" onclick="show(2)">Proceed</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="p2" class="page">
+  <div class="glass">
+    <h2>Ready for something important?</h2>
+    <button class="soft" onclick="show(3)">Yes</button>
+    <button class="soft" onclick="show(3)">Yes but dramatic</button>
+    <button class="soft" onclick="show(3)">I'm nervous</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="p3" class="page">
+  <div class="glass">
+    <h2>Take a deep breath...</h2>
+    <p>This really matters.</p>
+    <button class="soft" onclick="show(4)">Okay fine</button>
+  </div>
+</div>
+
+<!-- PAGE 4 QUESTION -->
+<div id="p4" class="page">
+  <div class="glass">
+    <div class="elegant">Will You Be My Valentine?</div>
+    <br>
+    <button class="soft" onclick="celebrate()">YES ❤️</button>
+    <button id="noBtn" class="no">No</button>
+  </div>
+</div>
+
+<!-- PAGE 5 CELEBRATION -->
+<div id="p5" class="page">
+  <div class="glass">
+    <div class="elegant">She Said YESSSSSS!!!!! 💌</div>
+    <p>This is officially a core memory now.</p>
+  </div>
+</div>
+
+<audio id="song" src="baby.mp3"></audio>
+
+<script>
+// Loading animation
+let w=0;
+let bar=document.getElementById("bar");
+let int=setInterval(()=>{
+  if(w>=100){
+    clearInterval(int);
+    document.getElementById("done").style.display="block";
+    document.getElementById("go").style.display="inline-block";
+  }else{
+    w++;
+    bar.style.width=w+"%";
+  }
+},20);
+
+function show(n){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("p"+n).classList.add("active");
+
+  // Start falling hearts on question page
+  if(n===4){
+    startHearts();
+  }
+}
+
+// Moving NO button
+let no=document.getElementById("noBtn");
+no.addEventListener("mouseover",()=>{
+  no.style.left=Math.random()*80+"vw";
+  no.style.top=Math.random()*80+"vh";
+});
+
+// Hearts on question page
+function startHearts(){
+  setInterval(()=>{
+    let el=document.createElement("div");
+    el.classList.add("fall");
+    el.innerHTML=Math.random()>0.5?"💖":"🌸";
+    el.style.left=Math.random()*100+"vw";
+    el.style.animationDuration=(Math.random()*4+4)+"s";
+    document.body.appendChild(el);
+  },500);
+}
+
+// Celebration page
+function celebrate(){
+  show(5);
+  document.getElementById("song").play();
+
+  // Endless college confetti
+  setInterval(()=>{
+    let piece=document.createElement("div");
+    piece.classList.add("confetti");
+
+    let colors=["#ff4d6d","#ffd166","#06d6a0","#118ab2","#ef476f"];
+    piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.left=Math.random()*100+"vw";
+    piece.style.animationDuration=(Math.random()*3+3)+"s";
+
+    document.body.appendChild(piece);
+  },100);
+}
+</script>
+
+</body>
+</html>
+2
